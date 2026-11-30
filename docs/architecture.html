@@ -8,13 +8,13 @@
 @page{size:A4;margin:9mm 11mm}
 :root{--ink:#151821;--muted:#5d6475;--line:#dfe3ee;--accent:#2f5bea;--ok:#14804a;--soft:#f4f6fb}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font:9.3pt/1.34 "Segoe UI",Helvetica,Arial,sans-serif}
+body{margin:0;background:#fff;color:var(--ink);font:9.1pt/1.32 "Segoe UI",Helvetica,Arial,sans-serif}
 .page{max-width:186mm;margin:0 auto}
 h1{font-size:17pt;margin:0;letter-spacing:-.01em}
 .sub{color:var(--muted);font-size:9.6pt;margin:2px 0 8px}
 h2{font-size:9pt;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin:0 0 4px}
 .diagram{border:1px solid var(--line);border-radius:8px;padding:4px;margin-bottom:8px}
-.diagram img{width:93%;display:block;margin:0 auto}
+.diagram img{width:84%;display:block;margin:0 auto}
 .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:7px}
 .box{border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--soft)}
 ul{margin:0;padding-left:14px} li{margin:0}
@@ -32,7 +32,7 @@ code{font-family:Consolas,monospace;font-size:8.8pt;background:#eef0f5;padding:0
 <body>
 <div class="page">
   <h1>Anticipatory Commerce Agent: Architecture</h1>
-  <div class="sub">Techfest 2026-27 · AgentX Challenge 1 · a shopping agent that commits to the right product before the shopper finishes, and waits when it is not sure</div>
+  <div class="sub">AgentX Challenge 1 · Team ID: <b>TM-8A2DB47E5C4</b></div>
 
   <div class="diagram"><img src="architecture.svg" alt="Architecture: words flow into a parser, which produces current filters and unfinished signals; a confidence gate decides show or wait, using a search manager over the catalogue; at the end a final check confirms or replaces the answer."></div>
 
@@ -60,6 +60,7 @@ code{font-family:Consolas,monospace;font-size:8.8pt;background:#eef0f5;padding:0
         <li><code>finish()</code> re-reads the full request.</li>
         <li>The early product is kept only if it still fits; otherwise the agent re-searches.</li>
         <li>Nothing shown early? Answer from the full request, so accuracy never drops below the baseline.</li>
+        <li>Rules can't pin one product (an unknown word)? An optional <b>GPT-OSS 120B</b> fallback maps it to catalogue values; rule values still win.</li>
         <li>Searches go only through the counted tool, with a tunable cap.</li>
       </ul>
     </div>
@@ -91,8 +92,8 @@ code{font-family:Consolas,monospace;font-size:8.8pt;background:#eef0f5;padding:0
       </table>
       <p style="margin-top:4px"><b>Robustness:</b> 400 requests with unseen wording gave 100% accuracy and 0 wrong commits; with unknown words injected, still 0 wrong commits.</p>
       <h2 style="margin-top:6px">Cost &amp; scale</h2>
-      <p>Plain rules, Python standard library, no model calls: about <b>0.06 ms per word</b> on one CPU core, 1 search per
-      request, and no inference cost. It scales linearly with traffic.</p>
+      <p>Rule core: Python standard library, no GPU, about <b>0.06 ms per word</b> on one CPU core and 1 search per
+      request. GPT-OSS 120B is called only for requests the rules cannot resolve (about 300 prompt tokens each).</p>
     </div>
   </div>
   <div class="foot">Repository: <a href="https://github.com/vedanntttt/Ecommerce-Agent">github.com/vedanntttt/Ecommerce-Agent</a> · Demo video: <a href="https://drive.google.com/file/d/1T7OeFRBhiRv-gmS95K3gL1u3ncidfmqP/view?usp=sharing">drive.google.com/file/d/1T7OeFRBhiRv-gmS95K3gL1u3ncidfmqP</a><br>Code: <code>agent.py</code> (rules) + <code>llm.py</code> (optional GPT-OSS 120B fallback in the final check) · demo: <code>python demo/server.py</code> · scoring: <code>python evaluate.py --agent agent.py</code> · settings: <code>max_wasted_searches</code>, <code>commit_threshold</code>, <code>quiet_words</code>, <code>page_size</code></div>
