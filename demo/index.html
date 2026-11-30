@@ -409,8 +409,16 @@ function renderFinal(f){
   if (f.target) rows.push(check(same(f.answer, f.target), "Correct answer for this request: " + esc(f.target.product_id)));
   if (f.baseline) rows.push(check(f.target ? same(f.baseline, f.target) : null,
       "Baseline (waits for the end, no synonyms): " + esc(f.baseline.product_id) + " · " + esc(f.baseline.title)));
+  if (f.llm) rows.push(llmRow(f.llm));
   rows.push(check(null, "Searches used by the agent: " + f.searches));
   $("final").innerHTML = rows.join("");
+}
+function llmRow(l){
+  if (!l.enabled) return check(null, "LLM fallback off (no LLM_API_KEY), so the answer comes from the rules only.");
+  if (!l.called) return check(null, "The rules pinned one product, so the LLM (" + esc(l.model) + ") was not needed.");
+  if (l.error) return check(null, "The rules could not pin one product; the LLM call failed (" + esc(l.error) + "), so the rules answered.");
+  const read = l.read ? Object.entries(l.read).map(([k, v]) => esc(k) + " " + esc(v)).join(", ") : "nothing usable";
+  return check(null, "The rules could not pin one product, so the LLM (" + esc(l.model) + ") read the full request: " + read + ". Details the rules read still win.");
 }
 function check(ok, text){
   const c = ok === true ? "ok" : ok === false ? "bad" : "na", g = ok === true ? "✓" : ok === false ? "✗" : "i";

@@ -133,12 +133,47 @@ For those, the agent can ask an LLM. The fallback is:
   OpenAI-compatible endpoint works instead; set `LLM_BASE_URL` and `LLM_MODEL` (see `llm.py`).
 
 On the out-of-vocabulary set, a simulated LLM that reads requests correctly raises accuracy from 0.50 to 0.945
-with 0 wrong commits. A failing LLM (no network, bad reply) falls back to the rules.
+with 0 wrong commits. A failing LLM (no network, bad key, rate limit, bad reply) falls back to the rules.
+
+Measured with the real model (GPT-OSS 120B on Groq, `reasoning_effort=low`, JSON mode): on 60 OOV requests where
+the fallback fires, it fixed 2 answers, broke 0, and every call succeeded; `finish()` took 0.76 s median,
+1.7 s max. The gain is small because the OOV generator usually replaces the *only* colour or category word with
+a random one ("thingy"), so the answer is not in the text for any reader. The LLM never fires on `dev.jsonl` or
+`stress.jsonl`: the rules already pin one product there, so those scores do not depend on it.
+
+Put the key in `.env` (git-ignored, read by `llm.py`; shell variables win):
 
 ```
-set LLM_API_KEY=<your Groq key>        (PowerShell: $env:LLM_API_KEY="<key>")
-python demo/server.py
+LLM_API_KEY=<your Groq key>
+python tools/llm_check.py        # offline checks, then a live check on 20 OOV requests
+python demo/server.py            # the result panel shows what the LLM read, or why it was not needed
 ```
+
+Each call is capped at `LLM_TIMEOUT` (8 s) in total, retries once on a short rate-limit wait, and identical
+requests are cached. Groq's free tier allows 8,000 tokens a minute (about 15 calls), so leave `.env` empty for
+long rules-only runs of `evaluate.py`.
+
+## Does it overfit this catalogue?
+
+Partly, and it is measured. Category, colour, brand and size names are read from `catalogue.csv`, and the
+grammar (numbers, budgets, corrections, negations, Hindi numerals, when to commit) is not tied to any product.
+The hand-written part is the synonym lists ("joggers" -> track pants, "kaala" -> black). `tools/no_synonyms.py`
+removes them, which is the agent's position on a catalogue nobody wrote synonyms for:
+
+| rules only | dev accuracy | dev wrong commits | stress accuracy | stress wrong commits |
+|---|---|---|---|---|
+| with synonyms | 1.000 | 0 | 1.000 | 0 |
+| without synonyms | 0.700 | 0 | 0.520 | 0 |
+
+Accuracy drops, but **wrong commits stay 0**: a word that belongs to a catalogue name ("running" in
+"running shoes") but was not read as one blocks early commits, so the agent waits instead of guessing. This
+rule is built from the catalogue too. It was added after the ablation found one wrong commit ("black running
+sneakers" read as sneakers) and changes nothing on dev with the synonyms in place.
+
+The LLM fallback is what replaces hand-written synonyms. Without synonyms, on 40 dev requests where it fires,
+GPT-OSS 120B raised correct answers from 17 to 29 (fixed 12, broke 0, 0 failed calls, 0 wrong commits).
+The kit's hidden test uses the same catalogue with new wording, so for the competition the risk is wording,
+which the stress and OOV sets probe.
 
 ## Why rules first
 
@@ -154,6 +189,6 @@ requests with unread words, so it adds no per-word latency and cannot cause earl
 - `docs/`: architecture note (`ARCHITECTURE.md`, `architecture.svg`, and the one-page `architecture.pdf` /
   `architecture.html`)
 - `outputs/`: dev per-request log (`dev_results.jsonl`), dev and baseline scores, robustness scores, settings sweep
-- `tools/`: dev-time diagnostics (`parse_check.py`, `why_wait.py`, `sweep.py`) and the stress and OOV generators.
+- `tools/`: dev-time diagnostics (`parse_check.py`, `why_wait.py`, `sweep.py`), the LLM check (`llm_check.py`), the synonym ablation (`no_synonyms.py`) and the stress and OOV generators.
   These read `dev.jsonl`; the agent never does.
 - `catalogue.csv`, `search.py`, `evaluate.py`, `dev.jsonl`, `KIT_README.md`: the organisers' starter kit, unchanged

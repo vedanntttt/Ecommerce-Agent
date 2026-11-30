@@ -52,12 +52,13 @@ td.us{font-weight:700;color:var(--ok)}
       brand and budget. The vocabulary is built automatically from the catalogue, plus synonyms. It reads
       "2k", "two thousand five hundred" and "pandrah sau", and handles corrections and negations.</li>
     <li><b>Confidence gate</b>: the agent shows a product only when exactly one product fits, nothing looks
-      unfinished (a pending correction, a half-written number), and a closing word follows the last value.</li>
+      unfinished (a pending correction, a half-written number, an unread word from a product name), and a
+      closing word follows the last value.</li>
     <li><b>GPT-OSS 120B fallback</b> (via Groq): at the final check, if the rules cannot pin down one product,
       the model maps unknown words to catalogue values. It can only return real catalogue values, never makes
-      early picks, and falls back to rules if unavailable.</li>
+      early picks, answers in about 0.7 s (capped at 8 s, one retry, cached), and falls back to rules on any failure.</li>
     <li><b>Final check</b> against the full request, a counted search with a tunable wasted-search cap, and a
-      web demo with live typing.</li>
+      web demo with live typing that shows each decision and what the LLM read.</li>
   </ul>
 
   <h2>Results (dev set, 300 requests, rules only)</h2>
@@ -70,7 +71,9 @@ td.us{font-weight:700;color:var(--ok)}
       <tr><td>Wasted searches per request</td><td class="us">0.00</td><td>0.53</td></tr>
     </tbody>
   </table>
-  <p>On 400 extra requests with unseen wording: 100% accuracy and 0 wrong picks.</p>
+  <p>On 400 extra requests with unseen wording: 100% accuracy and 0 wrong picks. <b>Unseen catalogue test:</b> with
+  every hand-written synonym removed, accuracy falls to 70% but wrong picks stay 0, and GPT-OSS 120B fixed 12 of
+  the 23 misses it was asked about, breaking none.</p>
 
   <h2>Innovation</h2>
   <ul>
@@ -78,12 +81,14 @@ td.us{font-weight:700;color:var(--ok)}
       it, so only corrections or misread words can make an early pick wrong. The gate targets exactly those.</li>
     <li>"Wait one closing word" removed all 20 wrong picks that eager committing made, at a small cost in earliness.</li>
     <li>The LLM is confined to the final check and to catalogue values, so it adds understanding without adding risk.</li>
+    <li>The product-name safety check is read from the catalogue itself, so without hand-written synonyms accuracy drops but wrong picks stay at 0 (measured).</li>
   </ul>
 
   <h2>Cost estimate</h2>
   <p>The rule core needs no GPU or model calls: about 0.06 ms per word on one CPU core and one search per request,
-  so a million requests take minutes of CPU time. GPT-OSS 120B runs only for requests the rules cannot resolve,
-  using a prompt of about 300 tokens, on a free tier during development and a low per-call cost at scale.</p>
+  so a million requests take minutes of CPU time. GPT-OSS 120B runs only for requests the rules cannot resolve
+  (none on dev): about 400 prompt tokens and 520 in total per call at low reasoning effort, on a free tier during
+  development and a low per-call cost at scale.</p>
 
   <p class="note">The benchmark numbers above use the rules only. The GPT-OSS 120B fallback is optional and turns on with an API key.</p>
 </div>

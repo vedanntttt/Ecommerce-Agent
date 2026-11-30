@@ -50,7 +50,7 @@ code{font-family:Consolas,monospace;font-size:8.8pt;background:#eef0f5;padding:0
       <h2>2 · Decide: show or wait</h2>
       <ul>
         <li>Show only when <b>exactly one</b> product fits, nothing looks unfinished, and a closing word ("for my dad") follows the last value.</li>
-        <li>Unfinished: a correction pending, a half-written phrase or number, or a budget or size announced but not given.</li>
+        <li>Unfinished: a correction pending, a half-written phrase or number, a budget or size announced but not given, or a word from a catalogue product name ("running") left unread.</li>
         <li>Confidence 0.95 when all checks pass; commit at ≥ 0.9.</li>
       </ul>
     </div>
@@ -60,8 +60,7 @@ code{font-family:Consolas,monospace;font-size:8.8pt;background:#eef0f5;padding:0
         <li><code>finish()</code> re-reads the full request.</li>
         <li>The early product is kept only if it still fits; otherwise the agent re-searches.</li>
         <li>Nothing shown early? Answer from the full request, so accuracy never drops below the baseline.</li>
-        <li>Rules can't pin one product (an unknown word)? An optional <b>GPT-OSS 120B</b> fallback maps it to catalogue values; rule values still win.</li>
-        <li>Searches go only through the counted tool, with a tunable cap.</li>
+        <li>Rules can't pin one product (an unknown word)? An optional <b>GPT-OSS 120B</b> fallback (Groq) maps it to catalogue values; rule values still win. 8 s cap, one retry; any failure falls back to the rules.</li>
       </ul>
     </div>
   </div>
@@ -77,6 +76,7 @@ code{font-family:Consolas,monospace;font-size:8.8pt;background:#eef0f5;padding:0
         <li>Unknown words never count as closing words, and a correction followed by an unknown word stops early commits for that request.</li>
       </ul>
       <p style="margin-top:4px"><b>Measured trade-off (dev):</b> committing as soon as one product fits gives 16.5% earliness but 20 wrong commits (score 42.5); waiting one word gives 0 wrong commits (score 43.8).</p>
+      <p style="margin-top:4px"><b>Unseen catalogue:</b> with every hand-written synonym removed, dev accuracy falls to 70% but wrong commits stay 0. GPT-OSS 120B then fixed 12 of 23 misses, breaking none.</p>
     </div>
     <div class="box">
       <h2>Results · dev.jsonl, 300 requests</h2>
@@ -93,7 +93,7 @@ code{font-family:Consolas,monospace;font-size:8.8pt;background:#eef0f5;padding:0
       <p style="margin-top:4px"><b>Robustness:</b> 400 requests with unseen wording gave 100% accuracy and 0 wrong commits; with unknown words injected, still 0 wrong commits.</p>
       <h2 style="margin-top:6px">Cost &amp; scale</h2>
       <p>Rule core: Python standard library, no GPU, about <b>0.06 ms per word</b> on one CPU core and 1 search per
-      request. GPT-OSS 120B is called only for requests the rules cannot resolve (about 300 prompt tokens each).</p>
+      request. GPT-OSS 120B runs only when the rules cannot resolve a request (never on dev): ~520 tokens, 0.7 s per call.</p>
     </div>
   </div>
   <div class="foot">Repository: <a href="https://github.com/vedanntttt/Ecommerce-Agent">github.com/vedanntttt/Ecommerce-Agent</a> · Demo video: <a href="https://drive.google.com/file/d/1T7OeFRBhiRv-gmS95K3gL1u3ncidfmqP/view?usp=sharing">drive.google.com/file/d/1T7OeFRBhiRv-gmS95K3gL1u3ncidfmqP</a><br>Code: <code>agent.py</code> (rules) + <code>llm.py</code> (optional GPT-OSS 120B fallback in the final check) · demo: <code>python demo/server.py</code> · scoring: <code>python evaluate.py --agent agent.py</code> · settings: <code>max_wasted_searches</code>, <code>commit_threshold</code>, <code>quiet_words</code>, <code>page_size</code></div>

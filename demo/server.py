@@ -20,6 +20,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+import llm  # noqa: E402
 from agent import FIELDS, Agent, parse  # noqa: E402
 from evaluate import BaselineAgent, Tools, run, summarise  # noqa: E402
 from search import load_catalogue, search  # noqa: E402
@@ -94,6 +95,8 @@ def trace(text, finish=True):
             "searches": tools.searches,
             "baseline": product_view(base.finish()),
             "target": product_view(gold["target"]) if gold else None,
+            "llm": {"enabled": llm.enabled(), "model": llm.MODEL, "called": agent.llm_called,
+                    "read": agent.llm_guess, "error": llm.last_error if agent.llm_called and not agent.llm_used else None},
         }
     return result
 
@@ -150,6 +153,7 @@ def main():
     compute_summary()
     a, b = SUMMARY["agent"], SUMMARY["baseline"]
     print(f"agent score {a['score']:.1f}  baseline {b['score']:.1f}")
+    print(f"LLM fallback: {'on, ' + llm.MODEL if llm.enabled() else 'off (no LLM_API_KEY)'}")
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://localhost:{port}"
     print(f"demo running at {url}  (Ctrl+C to stop)")

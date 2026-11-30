@@ -49,12 +49,13 @@
     <text x="406" y="132">brand · budget</text>
     <text x="406" y="150" fill="#5d6475">updated after every word</text>
   </g>
-  <rect x="392" y="172" width="182" height="86" rx="12" fill="#fff" stroke="#c26a00" stroke-width="2"/>
+  <rect x="392" y="172" width="182" height="101" rx="12" fill="#fff" stroke="#c26a00" stroke-width="2"/>
   <text x="406" y="193" font-size="13.5" font-weight="700" fill="#c26a00">Still unfinished?</text>
   <g font-size="11" fill="#151821">
     <text x="406" y="212">correction not completed</text>
     <text x="406" y="227">half-written word / number</text>
     <text x="406" y="242">budget or size not given yet</text>
+    <text x="406" y="257">product-name word not read</text>
   </g>
 
   <rect x="600" y="72" width="186" height="140" rx="12" fill="#fff" stroke="#151821" stroke-width="2"/>

@@ -158,6 +158,9 @@ class Vocabulary:
         self.sizes_by_category = {}
         for p in catalogue:
             self.sizes_by_category.setdefault(p["category"].lower(), set()).add(p["size"])
+        # every word of a category or colour name ("running" from "running shoes"): if one of these is in the
+        # request but was not read as part of a value, it may name a different product, so never commit early
+        self.name_tokens = {t for name in cats | cols for t in name.split()}
         cat_syn = {c: [c] + CATEGORY_SYNONYMS.get(c, []) for c in cats}
         col_syn = {c: [c] + COLOUR_SYNONYMS.get(c, []) for c in cols}
         self.table = {}                                     # tuple(tokens) -> (field, value)
@@ -264,6 +267,9 @@ def parse(words, vocab, settings):
             role[j] = "connector"
         elif role[j] == "filler" and t in HESITATIONS:
             role[j] = "hesitation"
+    for j, t in enumerate(toks):
+        if role[j] == "filler" and t in vocab.name_tokens:
+            out.pending.append(f"'{t}' is part of a product name but was not read as one")
     for j in range(n - 1, -1, -1):
         if role[j] == "filler" and toks[j] in FILLERS:
             out.quiet += 1
@@ -473,6 +479,8 @@ class Agent:
         self.committed = None      # product dict
         self.trace = []
         self.llm_used = False
+        self.llm_called = False    # finish() asked the LLM (it may have failed: llm.last_error)
+        self.llm_guess = None      # what the LLM read, catalogue values only
 
     def observe(self, word):
         self.words.append(word)
@@ -520,8 +528,11 @@ class Agent:
     def _llm_assist(self, text, filters):
         """Rules could not pin one product (an unknown word?): let the optional LLM fill the fields the rules
         left empty, using catalogue values only. Rule values always win. None if the LLM is off or unhelpful."""
-        guess = llm.read_filters(text, self.vocab, call=self.settings.get("llm_call"))
+        call = self.settings.get("llm_call")
+        self.llm_called = call is not None or llm.enabled()
+        guess = llm.read_filters(text, self.vocab, call=call)
         self.llm_used = guess is not None
+        self.llm_guess = guess
         if not guess:
             return None
         merged = dict(guess, **filters)
