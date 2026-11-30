@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475069"/>
+    </marker>
+    <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f5bea"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="560" fill="#ffffff"/>
+
+  <!-- lanes -->
+  <rect x="185" y="14" width="805" height="352" rx="14" fill="#f4f6fb" stroke="#dfe3ee"/>
+  <text x="200" y="36" font-size="13" font-weight="700" fill="#5d6475" letter-spacing="1">EVERY WORD · observe(word)</text>
+  <rect x="185" y="382" width="805" height="166" rx="14" fill="#f7f7f2" stroke="#e6e4d6"/>
+  <text x="200" y="404" font-size="13" font-weight="700" fill="#5d6475" letter-spacing="1">END OF REQUEST · finish()</text>
+
+  <!-- shopper -->
+  <rect x="12" y="150" width="150" height="104" rx="12" fill="#151821"/>
+  <text x="87" y="180" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Shopper</text>
+  <text x="87" y="200" font-size="12" fill="#c9cede" text-anchor="middle">words arrive</text>
+  <text x="87" y="216" font-size="12" fill="#c9cede" text-anchor="middle">one at a time</text>
+  <text x="87" y="238" font-size="11.5" fill="#9fb3ff" text-anchor="middle" font-style="italic">"black… no wait, white"</text>
+
+  <!-- 1 understand -->
+  <rect x="205" y="52" width="235" height="296" rx="12" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+  <rect x="205" y="52" width="235" height="34" rx="12" fill="#4f46e5"/>
+  <rect x="205" y="72" width="235" height="14" fill="#4f46e5"/>
+  <text x="220" y="75" font-size="15" font-weight="700" fill="#fff">1 · Understand (parse)</text>
+  <g font-size="12.5" fill="#151821">
+    <text x="220" y="110">Vocabulary built from catalogue.csv</text>
+    <text x="232" y="128" fill="#5d6475">+ synonyms: slides → sandals,</text>
+    <text x="232" y="144" fill="#5d6475">joggers → track pants, kaala → black</text>
+    <text x="220" y="170">Number reader</text>
+    <text x="232" y="188" fill="#5d6475">2k · ₹1,500 · two thousand five</text>
+    <text x="232" y="204" fill="#5d6475">hundred · dedh hazaar tak</text>
+    <text x="220" y="230">Sizes</text>
+    <text x="232" y="248" fill="#5d6475">UK 9 · size nine · das number · XL</text>
+    <text x="220" y="274">Corrections: the last value wins</text>
+    <text x="220" y="298">Negations: "white, not black"</text>
+    <text x="220" y="324" fill="#5d6475">Re-reads the whole prefix each word</text>
+  </g>
+
+  <!-- 2 reading -->
+  <rect x="470" y="52" width="210" height="140" rx="12" fill="#fff" stroke="#0e8a8a" stroke-width="2"/>
+  <text x="485" y="76" font-size="15" font-weight="700" fill="#0e8a8a">2 · Current filters</text>
+  <g font-size="12.5" fill="#151821">
+    <text x="485" y="100">category · colour · size</text>
+    <text x="485" y="118">brand · budget</text>
+    <text x="485" y="144" fill="#5d6475">e.g. t-shirts · white · M</text>
+    <text x="485" y="160" fill="#5d6475">Loomsy · under ₹2,500</text>
+    <text x="485" y="180" fill="#5d6475" font-size="11.5">reported every word</text>
+  </g>
+
+  <rect x="470" y="208" width="210" height="140" rx="12" fill="#fff" stroke="#b25e00" stroke-width="2"/>
+  <text x="485" y="232" font-size="15" font-weight="700" fill="#b25e00">"Unfinished?" signals</text>
+  <g font-size="12" fill="#151821">
+    <text x="485" y="254">correction said, new value not yet</text>
+    <text x="485" y="272">half-written phrase ("running…")</text>
+    <text x="485" y="290">number may continue ("two…")</text>
+    <text x="485" y="308">budget / size announced, not given</text>
+    <text x="485" y="326">unknown word after a correction</text>
+  </g>
+
+  <!-- 3 gate -->
+  <rect x="710" y="52" width="268" height="212" rx="12" fill="#fff" stroke="#151821" stroke-width="2"/>
+  <text x="725" y="76" font-size="15" font-weight="700" fill="#151821">3 · Confidence gate</text>
+  <g font-size="12.5" fill="#151821">
+    <text x="725" y="104"><tspan fill="#14804a" font-weight="700">✓</tspan> exactly one product fits</text>
+    <text x="725" y="128"><tspan fill="#14804a" font-weight="700">✓</tspan> nothing looks unfinished</text>
+    <text x="725" y="152"><tspan fill="#14804a" font-weight="700">✓</tspan> a closing word after the last</text>
+    <text x="741" y="168">value ("for my dad", "please")</text>
+    <text x="725" y="196" fill="#5d6475">all true → confidence 0.95</text>
+    <text x="725" y="214" fill="#5d6475">commit when confidence ≥ 0.9</text>
+    <text x="725" y="240" fill="#5d6475" font-size="11.5">at most one product shown per request</text>
+  </g>
+
+  <rect x="710" y="290" width="126" height="58" rx="12" fill="#14804a"/>
+  <text x="773" y="315" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Show product</text>
+  <text x="773" y="333" font-size="11.5" fill="#d7f3e3" text-anchor="middle">commit now</text>
+  <rect x="852" y="290" width="126" height="58" rx="12" fill="#fff1dd" stroke="#b25e00"/>
+  <text x="915" y="315" font-size="14" font-weight="700" fill="#b25e00" text-anchor="middle">Wait</text>
+  <text x="915" y="333" font-size="11.5" fill="#b25e00" text-anchor="middle">next word</text>
+
+  <!-- search manager -->
+  <rect x="470" y="418" width="258" height="118" rx="12" fill="#fff" stroke="#2f5bea" stroke-width="2"/>
+  <text x="485" y="442" font-size="15" font-weight="700" fill="#2f5bea">Search manager</text>
+  <g font-size="12" fill="#151821">
+    <text x="485" y="464">counted tools.search only</text>
+    <text x="485" y="482">searches only when a commit is possible</text>
+    <text x="485" y="500">reuses a complete result page</text>
+    <text x="485" y="518">cap: max_wasted_searches</text>
+  </g>
+
+  <rect x="760" y="436" width="218" height="82" rx="12" fill="#eef0f5" stroke="#9aa2b5" stroke-dasharray="5 4"/>
+  <text x="869" y="464" font-size="14" font-weight="700" fill="#151821" text-anchor="middle">Catalogue (remote store)</text>
+  <text x="869" y="484" font-size="12" fill="#5d6475" text-anchor="middle">search.py over catalogue.csv</text>
+  <text x="869" y="502" font-size="12" fill="#5d6475" text-anchor="middle">1,074 products</text>
+
+  <!-- 4 finish -->
+  <rect x="205" y="418" width="235" height="118" rx="12" fill="#fff" stroke="#151821" stroke-width="2"/>
+  <text x="220" y="442" font-size="15" font-weight="700" fill="#151821">4 · Final check</text>
+  <g font-size="12" fill="#151821">
+    <text x="220" y="464">parse the full request, look it up</text>
+    <text x="220" y="482">shown product still fits → keep</text>
+    <text x="220" y="500">no longer fits → drop, use new result</text>
+    <text x="220" y="518">nothing fits → relax filters, answer</text>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#475069" stroke-width="2" fill="none">
+    <path d="M162 202 L203 202" marker-end="url(#ar)"/>
+    <path d="M440 122 L468 122" marker-end="url(#ar)"/>
+    <path d="M440 278 L468 278" marker-end="url(#ar)"/>
+    <path d="M680 122 L708 122" marker-end="url(#ar)"/>
+    <path d="M680 278 L694 278 L694 210 L708 210" marker-end="url(#ar)"/>
+    <path d="M773 264 L773 288" marker-end="url(#ar)"/>
+    <path d="M915 264 L915 288" marker-end="url(#ar)"/>
+    <path d="M87 254 L87 477 L203 477" marker-end="url(#ar)"/>
+    <path d="M440 477 L468 477" marker-end="url(#ar)"/>
+    <path d="M728 477 L758 477" marker-end="url(#ar)" marker-start="url(#ar)"/>
+  </g>
+  <path d="M600 416 L600 376 L844 376 L844 266" stroke="#2f5bea" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-start="url(#arg)" marker-end="url(#arg)"/>
+  <text x="612" y="396" font-size="12" fill="#2f5bea" font-weight="600">"how many products fit?"</text>
+  <text x="96" y="300" font-size="12" fill="#5d6475">request</text>
+  <text x="96" y="316" font-size="12" fill="#5d6475">complete</text>
+  <text x="853" y="362" font-size="11.5" fill="#b25e00">loops back for the next word</text>
+</svg>

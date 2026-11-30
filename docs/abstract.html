@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submission Abstract</title>
+<style>
+@page{size:A4;margin:11mm 14mm}
+:root{--ink:#151821;--muted:#5d6475;--line:#dfe3ee;--accent:#2f5bea;--ok:#14804a;--soft:#f4f6fb}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:9.7pt/1.4 "Segoe UI",Helvetica,Arial,sans-serif}
+.page{max-width:178mm;margin:0 auto}
+h1{font-size:17pt;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:2px 0 10px}
+.links{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.links div{margin:2px 0}
+.links b{display:inline-block;width:118px}
+a{color:var(--accent);word-break:break-all}
+h2{font-size:9pt;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin:9px 0 3px}
+p{margin:0 0 6px}
+ul{margin:0 0 6px;padding-left:17px} li{margin:1px 0}
+table{border-collapse:collapse;font-size:9.6pt;margin:4px 0 4px}
+th,td{padding:3px 12px 3px 0;border-bottom:1px solid var(--line);text-align:left}
+thead th{color:var(--muted);font-weight:600}
+td.us{font-weight:700;color:var(--ok)}
+.note{color:var(--muted);font-size:9pt}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Anticipatory Commerce Agent</h1>
+  <div class="sub">Abstract · Techfest 2026-27 · AgentX Challenge 1: Anticipatory Commerce</div>
+
+  <div class="links">
+    <div><b>Code repository</b> <a href="https://github.com/vedanntttt/Ecommerce-Agent">https://github.com/vedanntttt/Ecommerce-Agent</a></div>
+    <div><b>Demo video</b> <a href="https://drive.google.com/file/d/1T7OeFRBhiRv-gmS95K3gL1u3ncidfmqP/view?usp=sharing">https://drive.google.com/file/d/1T7OeFRBhiRv-gmS95K3gL1u3ncidfmqP/view?usp=sharing</a></div>
+  </div>
+
+  <h2>Summary</h2>
+  <p>A shopping agent that reads a request word by word ("black running shoes, size nine, under two thousand…")
+  and shows the right product before the shopper finishes, but only when it is safe. It combines a fast
+  rule-based core with a <b>GPT-OSS 120B</b> integration that handles words the rules do not know.</p>
+
+  <h2>Impact</h2>
+  <p>Shoppers find products sooner and searches fail less often. Because it understands Hindi–English requests
+  ("kaala hoodie, dedh hazaar tak") and mid-sentence corrections ("black, no wait, white"), it suits Indian
+  shoppers, voice assistants and chat commerce, where requests are spoken or typed casually.</p>
+
+  <h2>Build summary</h2>
+  <ul>
+    <li><b>Rule-based core</b> (Python, standard library): after every word it updates category, colour, size,
+      brand and budget. The vocabulary is built automatically from the catalogue, plus synonyms. It reads
+      "2k", "two thousand five hundred" and "pandrah sau", and handles corrections and negations.</li>
+    <li><b>Confidence gate</b>: the agent shows a product only when exactly one product fits, nothing looks
+      unfinished (a pending correction, a half-written number), and a closing word follows the last value.</li>
+    <li><b>GPT-OSS 120B fallback</b> (via Groq): at the final check, if the rules cannot pin down one product,
+      the model maps unknown words to catalogue values. It can only return real catalogue values, never makes
+      early picks, and falls back to rules if unavailable.</li>
+    <li><b>Final check</b> against the full request, a counted search with a tunable wasted-search cap, and a
+      web demo with live typing.</li>
+  </ul>
+
+  <h2>Results (dev set, 300 requests, rules only)</h2>
+  <table>
+    <thead><tr><th></th><th>Our agent</th><th>Baseline</th></tr></thead>
+    <tbody>
+      <tr><td>Score</td><td class="us">43.8</td><td>20.0</td></tr>
+      <tr><td>Accuracy</td><td class="us">100%</td><td>52.7%</td></tr>
+      <tr><td>Wrong products shown</td><td class="us">0</td><td>0</td></tr>
+      <tr><td>Wasted searches per request</td><td class="us">0.00</td><td>0.53</td></tr>
+    </tbody>
+  </table>
+  <p>On 400 extra requests with unseen wording: 100% accuracy and 0 wrong picks.</p>
+
+  <h2>Innovation</h2>
+  <ul>
+    <li>A safety argument, not a guess: if the words so far leave one product, later details can only confirm
+      it, so only corrections or misread words can make an early pick wrong. The gate targets exactly those.</li>
+    <li>"Wait one closing word" removed all 20 wrong picks that eager committing made, at a small cost in earliness.</li>
+    <li>The LLM is confined to the final check and to catalogue values, so it adds understanding without adding risk.</li>
+  </ul>
+
+  <h2>Cost estimate</h2>
+  <p>The rule core needs no GPU or model calls: about 0.06 ms per word on one CPU core and one search per request,
+  so a million requests take minutes of CPU time. GPT-OSS 120B runs only for requests the rules cannot resolve,
+  using a prompt of about 300 tokens, on a free tier during development and a low per-call cost at scale.</p>
+
+  <p class="note">The benchmark numbers above use the rules only. The GPT-OSS 120B fallback is optional and turns on with an API key.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+.env
+AgentX.docx_2_compressed.pdf

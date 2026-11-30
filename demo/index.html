@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anticipatory Commerce Demo</title>
+<style>
+:root{
+  --bg:#f4f5f8; --panel:#ffffff; --ink:#151821; --muted:#5d6475; --line:#e3e6ee; --soft:#eef0f5;
+  --accent:#2f5bea; --accent-soft:#e6ecff;
+  --ok:#14804a; --ok-soft:#e3f5ea; --warn:#b25e00; --warn-soft:#fff1dd; --bad:#c62f2f; --bad-soft:#fde8e8;
+  --f-category:#4f46e5; --f-colour:#0e8a8a; --f-size:#db2777; --f-brand:#9333ea; --f-max_price:#15803d;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1117; --panel:#171a23; --ink:#eef0f6; --muted:#9aa2b5; --line:#2a2f3c; --soft:#20242f;
+    --accent:#7c9cff; --accent-soft:#1f2747;
+    --ok:#4ccb86; --ok-soft:#14301f; --warn:#f0a648; --warn-soft:#33260f; --bad:#ff7a7a; --bad-soft:#3a1a1a;
+    --f-category:#8b85ff; --f-colour:#3fc6c6; --f-size:#f472b6; --f-brand:#c08bff; --f-max_price:#4cc77a;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1117; --panel:#171a23; --ink:#eef0f6; --muted:#9aa2b5; --line:#2a2f3c; --soft:#20242f;
+  --accent:#7c9cff; --accent-soft:#1f2747;
+  --ok:#4ccb86; --ok-soft:#14301f; --warn:#f0a648; --warn-soft:#33260f; --bad:#ff7a7a; --bad-soft:#3a1a1a;
+  --f-category:#8b85ff; --f-colour:#3fc6c6; --f-size:#f472b6; --f-brand:#c08bff; --f-max_price:#4cc77a;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1360px;margin:0 auto;padding:22px 24px 36px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:26px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin-top:2px}
+.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--panel)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.controls{display:grid;gap:12px;margin-bottom:16px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.note{color:var(--muted);font-size:13px;min-height:19px}
+.inputrow{display:flex;gap:10px;flex-wrap:wrap}
+#text{flex:1 1 420px;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#text:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{font:inherit;font-weight:600;border-radius:10px;padding:9px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.opts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.opts select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+.toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.col{display:grid;gap:16px;align-content:start}
+.words{display:flex;flex-wrap:wrap;gap:6px;min-height:46px}
+.w{padding:5px 9px;border-radius:8px;background:var(--soft);color:var(--muted);font-size:16px;transition:all .2s;position:relative;opacity:.35}
+.w.seen{opacity:1;color:var(--ink)}
+.w.cur{outline:2px solid var(--accent);outline-offset:1px}
+.w.val{color:#fff}
+.w.marker{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.w.commit{box-shadow:0 0 0 2px var(--ok)}
+.shownat{align-self:center;font-size:11px;font-weight:700;letter-spacing:.03em;white-space:nowrap;background:var(--ok);color:#fff;border-radius:6px;padding:3px 7px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.filters{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.ft{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:78px;background:var(--bg);transition:background .3s}
+.ft .k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.ft .v{font-size:19px;font-weight:650;margin-top:4px;word-break:break-word}
+.ft .v.empty{color:var(--muted);font-weight:400}
+.ft .old{font-size:13px;color:var(--bad);text-decoration:line-through;margin-top:2px;min-height:18px}
+.ft.flash{animation:flash .9s ease}
+@keyframes flash{0%{background:var(--accent-soft)}100%{background:var(--bg)}}
+
+.decision{display:grid;gap:10px}
+.status{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{font-weight:700;font-size:13px;letter-spacing:.05em;border-radius:999px;padding:5px 12px}
+.pill.wait{background:var(--warn-soft);color:var(--warn)}
+.pill.shown{background:var(--ok-soft);color:var(--ok)}
+.pill.idle{background:var(--soft);color:var(--muted)}
+.why{font-size:15px}
+.bar{position:relative;height:14px;background:var(--soft);border-radius:999px;overflow:visible}
+.bar .fill{height:100%;border-radius:999px;background:var(--warn);width:0;transition:width .35s,background .35s}
+.bar .th{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);left:90%}
+.bar .thl{position:absolute;top:-22px;font-size:11px;color:var(--muted);transform:translateX(-50%);left:90%;white-space:nowrap}
+.conf{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+.small{font-size:13px;color:var(--muted)}
+
+.fits{display:flex;align-items:baseline;gap:10px}
+.fits .n{font-size:46px;font-weight:750;letter-spacing:-.02em;line-height:1}
+.funnel{display:flex;align-items:flex-end;gap:3px;height:64px;margin:12px 0 6px;border-bottom:1px solid var(--line)}
+.funnel div{flex:1;background:var(--accent);opacity:.75;border-radius:3px 3px 0 0;min-height:2px;transition:height .3s}
+.funnel div.one{background:var(--ok);opacity:1}
+.cands{display:grid;gap:6px;margin-top:10px}
+.cand{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:7px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.cand b{font-weight:600}
+
+.prod{display:flex;gap:14px;align-items:center}
+.thumb{width:64px;height:64px;border-radius:12px;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:20px}
+.prod .t{font-weight:650;font-size:17px}
+.prod .m{color:var(--muted);font-size:13px}
+.prod .p{font-size:20px;font-weight:750;margin-left:auto;white-space:nowrap}
+.empty-state{color:var(--muted);font-size:14px}
+.early{margin-top:10px;font-weight:650;color:var(--ok)}
+
+.checks{display:grid;gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.ico{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}
+.ico.ok{background:var(--ok)} .ico.bad{background:var(--bad)} .ico.na{background:var(--muted)}
+
+.score{margin-top:16px}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.metric .lab{font-size:12px;color:var(--muted);margin-bottom:6px}
+.metric .row{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}
+.metric .row span:first-child{width:62px;color:var(--muted)}
+.metric .track{flex:1;height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.metric .track div{height:100%;border-radius:999px}
+.metric .row b{width:54px;text-align:right}
+.a{background:var(--accent)} .b{background:var(--muted)}
+.foot{color:var(--muted);font-size:12px;margin-top:12px}
+@media (max-width:1000px){
+  .grid{grid-template-columns:1fr}
+  .filters{grid-template-columns:repeat(3,1fr)}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .wrap{padding:16px}
+  .filters{grid-template-columns:repeat(2,1fr)}
+  .metrics{grid-template-columns:1fr}
+  h1{font-size:21px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Anticipatory Commerce Agent</h1>
+      <div class="sub">Finds the right product before the shopper finishes typing, and waits when it is not sure.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="tag">AgentX · Techfest 2026-27 · Challenge 1</span>
+      <button class="chip" id="theme" title="Switch light / dark">Theme</button>
+    </div>
+  </header>
+
+  <section class="card controls">
+    <div class="presets" id="presets"></div>
+    <div class="note" id="note"></div>
+    <div class="inputrow">
+      <input id="text" type="text" spellcheck="false" placeholder="Type a shopping request, e.g. black running shoes size nine under two thousand">
+      <button class="btn primary" id="play">▶ Play</button>
+      <button class="btn" id="step">Next word</button>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+    <div class="opts">
+      <label>Speed
+        <select id="speed">
+          <option value="1200">Slow</option>
+          <option value="750" selected>Normal</option>
+          <option value="350">Fast</option>
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" id="live"> Live typing (the agent reacts as you type; press Enter to finish)</label>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card">
+        <h2>The request, one word at a time</h2>
+        <div class="words" id="words"><span class="empty-state">Pick an example above or type your own, then press Play.</span></div>
+        <div class="legend">
+          <span><i style="background:var(--f-category)"></i>category</span>
+          <span><i style="background:var(--f-colour)"></i>colour</span>
+          <span><i style="background:var(--f-size)"></i>size</span>
+          <span><i style="background:var(--f-brand)"></i>brand</span>
+          <span><i style="background:var(--f-max_price)"></i>budget</span>
+          <span><i style="background:var(--warn)"></i>correction word</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>What the agent understands so far</h2>
+        <div class="filters" id="filters"></div>
+      </section>
+
+      <section class="card decision">
+        <h2>Decision</h2>
+        <div class="status"><span class="pill idle" id="pill">READY</span><span class="why" id="why">Waiting for the first word.</span></div>
+        <div style="margin-top:18px">
+          <div class="bar"><div class="fill" id="fill"></div><div class="th"></div><div class="thl">show product at 0.9</div></div>
+          <div class="conf"><span>confidence <b id="confv">0.00</b></span><span id="searches">searches used: 0</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <h2>Products that still fit</h2>
+        <div class="fits"><span class="n" id="fitsn">1074</span><span class="small" id="fitsl">of 1,074 in the catalogue</span></div>
+        <div class="funnel" id="funnel"></div>
+        <div class="small">one bar per word (log scale), green = exactly one product left</div>
+        <div class="cands" id="cands"></div>
+      </section>
+
+      <section class="card">
+        <h2>Shown to the shopper</h2>
+        <div id="shown"><div class="empty-state">Nothing yet. The agent shows a product only when exactly one fits and the shopper is wrapping up.</div></div>
+      </section>
+
+      <section class="card">
+        <h2>Final check against the full request</h2>
+        <div class="checks" id="final"><div class="empty-state">Appears when the request is complete.</div></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card score">
+    <h2>Score on the 300 practice requests (dev.jsonl), computed live by evaluate.py</h2>
+    <div class="metrics" id="metrics"><div class="empty-state">Loading…</div></div>
+    <div class="foot">Score = 0.4 for the right final answer + 0.6 × share of words still to come when it was shown − 1 per wrong product shown − 0.02 per extra search. Averaged and × 100.</div>
+  </section>
+</div>
+
+<script>
+const FIELDS = [["category","Category"],["colour","Colour"],["size","Size"],["brand","Brand"],["max_price","Budget"]];
+const $ = id => document.getElementById(id);
+let trace = null, k = 0, timer = null, presets = [], liveTimer = null;
+
+// ---------- theme
+(function(){
+  let t = null;
+  try { t = localStorage.getItem("demo-theme"); } catch(e) {}
+  if (t) document.documentElement.dataset.theme = t;
+  $("theme").onclick = () => {
+    const dark = document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("demo-theme", next); } catch(e) {}
+  };
+})();
+
+const fmtVal = (f, v) => v == null ? "—" : f === "max_price" ? "under ₹" + Number(v).toLocaleString("en-IN") : v;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function api(path, body){
+  const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  return r.json();
+}
+
+// ---------- presets & summary
+async function init(){
+  presets = await api("/api/presets");
+  $("presets").innerHTML = presets.map((p,i) => `<button class="chip" data-i="${i}">${esc(p.label)}</button>`).join("") +
+    `<button class="chip" data-i="own">Your own</button>`;
+  $("presets").onclick = e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    document.querySelectorAll("#presets .chip").forEach(c => c.classList.toggle("on", c === b));
+    if (b.dataset.i === "own"){ $("text").value = ""; $("note").textContent = "Type any request. Try a correction like “black, no wait, white”."; $("text").focus(); reset(); return; }
+    const p = presets[+b.dataset.i];
+    $("text").value = p.text; $("note").textContent = p.note; reset();
+  };
+  // ?preset=N (0-based) &step=K jumps straight to a word, e.g. for screenshots
+  const q = new URLSearchParams(location.search);
+  const chips = $("presets").querySelectorAll(".chip");
+  (chips[+q.get("preset")] || chips[0]).click();
+  renderFilters(null);
+  if (q.get("theme")) document.documentElement.dataset.theme = q.get("theme");
+  if (q.get("step") && await load()){
+    k = Math.min(trace.words.length, +q.get("step") || trace.words.length);
+    render(k);
+  }
+  const s = await api("/api/summary");
+  renderSummary(s);
+}
+
+function renderSummary(s){
+  const a = s.agent, b = s.baseline;
+  const rows = [
+    ["Score", a.score, b.score, v => v.toFixed(1), 50],
+    ["Accuracy", a.accuracy*100, b.accuracy*100, v => v.toFixed(1)+"%", 100],
+    ["Wrong products shown", a.wrong_commits, b.wrong_commits, v => String(v), Math.max(5, a.wrong_commits, b.wrong_commits)],
+    ["Shown early (share of request)", a.early_share*100, b.early_share*100, v => v.toFixed(1)+"%", 20],
+    ["Extra searches / request", a.wasted, b.wasted, v => v.toFixed(2), 1],
+  ];
+  $("metrics").innerHTML = rows.map(([lab, av, bv, f, max]) => `
+    <div class="metric"><div class="lab">${lab}</div>
+      <div class="row"><span>Agent</span><div class="track"><div class="a" style="width:${Math.min(100, av/max*100)}%"></div></div><b>${f(av)}</b></div>
+      <div class="row"><span>Baseline</span><div class="track"><div class="b" style="width:${Math.min(100, bv/max*100)}%"></div></div><b>${f(bv)}</b></div>
+    </div>`).join("");
+}
+
+// ---------- rendering one step
+function renderWords(upto){
+  const ws = trace.words, steps = trace.steps;
+  const commitAt = steps.findIndex(s => s.commit);
+  $("words").innerHTML = ws.map((w, i) => {
+    const s = steps[i]; let cls = "w", style = "";
+    if (i < upto){
+      cls += " seen";
+      const ch = Object.keys(s.changed).filter(f => s.changed[f].to != null);
+      if (ch.length){ cls += " val"; style = `background:var(--f-${ch[ch.length-1]})`; }
+      else if (/^(correction marker|may be a correction)/.test(s.why) && (i === 0 || !/^correction marker/.test(steps[i-1].why))) cls += " marker";
+      if (i === commitAt) cls += " commit";
+      if (i === upto - 1) cls += " cur";
+    }
+    return `<span class="${cls}" style="${style}">${esc(w)}</span>` +
+      (i === commitAt && i < upto ? `<span class="shownat">◀ product shown here</span>` : "");
+  }).join("");
+}
+
+function renderFilters(step){
+  $("filters").innerHTML = FIELDS.map(([f, lab]) => {
+    const v = step && step.filters ? step.filters[f] : null;
+    const ch = step && step.changed[f];
+    const old = ch && ch.from != null && ch.to != null ? fmtVal(f, ch.from) : "";
+    return `<div class="ft ${ch ? "flash" : ""}" style="border-top:3px solid var(--f-${f})">
+      <div class="k" style="color:var(--f-${f})">${lab}</div>
+      <div class="v ${v == null ? "empty" : ""}">${esc(fmtVal(f, v))}</div>
+      <div class="old">${old ? "was " + esc(old) : ""}</div></div>`;
+  }).join("");
+}
+
+const BAG = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>`;
+function productCard(p, color){
+  return `<div class="prod"><div class="thumb" style="background:${color}">${BAG}</div>
+    <div><div class="t">${esc(p.title)}</div>
+    <div class="m">${esc(p.product_id)} · ${esc(p.category)} · ${esc(p.colour)}${p.size ? " · size " + esc(p.size) : ""}</div></div>
+    <div class="p">₹${Number(p.price).toLocaleString("en-IN")}</div></div>`;
+}
+
+function render(upto){
+  const steps = trace.steps, s = steps[upto - 1];
+  renderWords(upto);
+  if (!s){ renderFilters(null); return; }
+  renderFilters(s);
+  const committedStep = steps.slice(0, upto).find(x => x.commit);
+  // decision
+  const shown = !!committedStep, conf = shown ? committedStep.confidence : s.confidence;
+  $("fill").style.width = (conf * 100) + "%";
+  $("fill").style.background = conf >= trace.threshold ? "var(--ok)" : "var(--warn)";
+  $("confv").textContent = conf.toFixed(2);
+  $("searches").textContent = "searches used: " + s.searches;
+  const pill = $("pill");
+  if (s.commit){ pill.className = "pill shown"; pill.textContent = "SHOW PRODUCT"; $("why").textContent = "Exactly one product fits and the shopper is wrapping up."; }
+  else if (shown){ pill.className = "pill shown"; pill.textContent = "SHOWN"; $("why").textContent = "Product already shown at word " + committedStep.i + "; still listening for changes."; }
+  else { pill.className = "pill wait"; pill.textContent = "WAIT"; $("why").textContent = friendly(s); }
+  // funnel
+  const total = 1074;
+  $("fitsn").textContent = s.fits.toLocaleString("en-IN");
+  $("fitsl").textContent = s.fits === 1 ? "exactly one product left" : "of 1,074 in the catalogue";
+  $("funnel").innerHTML = trace.words.map((_, i) => {
+    if (i >= upto) return `<div style="height:0"></div>`;
+    const n = steps[i].fits, h = n <= 0 ? 2 : Math.max(4, Math.log(n + 1) / Math.log(total + 1) * 64);
+    return `<div class="${n === 1 ? "one" : ""}" style="height:${h}px" title="${n}"></div>`;
+  }).join("");
+  $("cands").innerHTML = s.fits <= 3 && s.fits > 0
+    ? s.examples.map(p => `<div class="cand"><span><b>${esc(p.title)}</b> · ${esc(p.size || "one size")}</span><span>₹${Number(p.price).toLocaleString("en-IN")}</span></div>`).join("")
+    : "";
+  // shown product
+  if (committedStep){
+    const n = trace.words.length - committedStep.i;
+    $("shown").innerHTML = productCard(committedStep.commit, "var(--ok)") +
+      `<div class="early">Shown after word ${committedStep.i} of ${trace.words.length}${trace.final || upto === trace.words.length ? ` · ${n} word${n === 1 ? "" : "s"} before the shopper finished` : ""}</div>`;
+  } else {
+    $("shown").innerHTML = `<div class="empty-state">Nothing yet. The agent shows a product only when exactly one fits and the shopper is wrapping up.</div>`;
+  }
+  // final
+  if (upto === trace.words.length && trace.final) renderFinal(trace.final);
+  else $("final").innerHTML = `<div class="empty-state">Appears when the request is complete.</div>`;
+}
+
+function friendly(s){
+  const w = s.why || "";
+  if (/no category/.test(w)) return "Waiting: no product type yet.";
+  if (/too few/.test(w)) return "Waiting: not enough details yet.";
+  if (/correction marker/.test(w)) return "Waiting: the shopper is correcting something; the new value hasn’t come yet.";
+  if (/correction starting/.test(w)) return "Waiting: this may be the start of a correction (“I mean…”).";
+  if (/could not read/.test(w)) return "Waiting: a correction was followed by a word the agent can’t read, so it won’t guess.";
+  if (/half-written/.test(w)) return "Waiting: a phrase is half written (e.g. “running …”).";
+  if (/number may continue/.test(w)) return "Waiting: the number may continue (“two thousand … five hundred”).";
+  if (/budget announced/.test(w)) return "Waiting: a budget was announced but the amount hasn’t come yet.";
+  if (/size announced/.test(w)) return "Waiting: a size was announced but not given yet.";
+  if (/size does not fit/.test(w)) return "Waiting: that size doesn’t exist for this product type.";
+  if (/last word carried/.test(w)) return s.fits === 1
+    ? "One product fits, but the shopper just gave a value. A correction often follows, so wait one word."
+    : "Waiting: the shopper is still giving details.";
+  if (/products still fit/.test(w)) return "Waiting: " + w + ".";
+  if (/no product fits/.test(w)) return "Waiting: nothing in the catalogue fits these details.";
+  return "Waiting.";
+}
+
+function renderFinal(f){
+  const same = (a, b) => a && b && a.product_id === b.product_id;
+  const rows = [];
+  if (!f.answer){ $("final").innerHTML = check(false, "No product could be found for this request."); return; }
+  rows.push(`<div style="margin-bottom:6px">${productCard(f.answer, "var(--accent)")}</div>`);
+  const last = trace.steps[trace.steps.length - 1];
+  if (last && last.fits === 0) rows.push(check(null, "No product matches every detail, so the agent relaxed the least reliable detail and shows the closest match."));
+  if (f.committed) rows.push(check(f.kept, f.kept ? "The product shown early still fits the full request, so it is kept." : "The product shown early no longer fits, so it was dropped and re-searched."));
+  else rows.push(check(null, "Nothing was shown early, so the agent answered from the full request."));
+  if (f.target) rows.push(check(same(f.answer, f.target), "Correct answer for this request: " + esc(f.target.product_id)));
+  if (f.baseline) rows.push(check(f.target ? same(f.baseline, f.target) : null,
+      "Baseline (waits for the end, no synonyms): " + esc(f.baseline.product_id) + " · " + esc(f.baseline.title)));
+  rows.push(check(null, "Searches used by the agent: " + f.searches));
+  $("final").innerHTML = rows.join("");
+}
+function check(ok, text){
+  const c = ok === true ? "ok" : ok === false ? "bad" : "na", g = ok === true ? "✓" : ok === false ? "✗" : "i";
+  return `<div class="check"><span class="ico ${c}">${g}</span><span>${text}</span></div>`;
+}
+
+// ---------- playback
+async function load(){
+  const text = $("text").value.trim();
+  if (!text) return false;
+  trace = await api("/api/trace", {text, finish:true});
+  return true;
+}
+function stop(){ clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; }
+function reset(){
+  stop(); trace = null; k = 0;
+  $("words").innerHTML = `<span class="empty-state">Press Play to stream the request word by word.</span>`;
+  renderFilters(null);
+  $("pill").className = "pill idle"; $("pill").textContent = "READY"; $("why").textContent = "Waiting for the first word.";
+  $("fill").style.width = "0"; $("confv").textContent = "0.00"; $("searches").textContent = "searches used: 0";
+  $("fitsn").textContent = "1,074"; $("fitsl").textContent = "of 1,074 in the catalogue"; $("funnel").innerHTML = ""; $("cands").innerHTML = "";
+  $("shown").innerHTML = `<div class="empty-state">Nothing yet. The agent shows a product only when exactly one fits and the shopper is wrapping up.</div>`;
+  $("final").innerHTML = `<div class="empty-state">Appears when the request is complete.</div>`;
+}
+async function step(){
+  if (!trace && !(await load())) return;
+  if (k >= trace.words.length){ stop(); return; }
+  k += 1; render(k);
+  if (k >= trace.words.length) stop();
+}
+$("play").onclick = async () => {
+  if (timer){ stop(); return; }
+  if (trace && k >= trace.words.length){ k = 0; }
+  if (!trace && !(await load())) return;
+  $("play").textContent = "❚❚ Pause";
+  await step();
+  timer = setInterval(step, +$("speed").value);
+};
+$("step").onclick = () => { stop(); step(); };
+$("reset").onclick = reset;
+$("text").addEventListener("input", () => {
+  if ($("live").checked){
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(async () => {
+      const text = $("text").value.trim();
+      if (!text){ reset(); return; }
+      trace = await api("/api/trace", {text, finish:false});
+      k = trace.words.length; render(k);
+    }, 180);
+  } else if (trace) { reset(); }
+});
+$("text").addEventListener("keydown", async e => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  if ($("live").checked){
+    if (!(await load())) return;
+    k = trace.words.length; render(k);
+  } else { reset(); $("play").click(); }
+});
+$("live").onchange = () => { reset(); if ($("live").checked){ $("note").textContent = "Live typing: the agent re-reads your words as you type. Press Enter when the request is complete."; $("text").focus(); } };
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+agent               agent.py
+requests            300   (dev.jsonl)
+accuracy            1.000   (baseline 0.527)
+wrong commits       0 in 0 requests
+earliness           0.89 words before the end (6.4% of the request, best possible 16.3%)
+searches/request    1.00   (wasted 0.00)
+latency             0.10 ms/word, p95 0.27 ms
+SCORE               43.8   (baseline 20.0)
+
+by tag              n    accuracy  wrong  earliness  score
+  code_mixed          25    1.000      0      4.8%    42.9
+  correction          55    1.000      0      4.9%    42.9
+  late_constraint     50    1.000      0      5.0%    43.0
+  plain              177    1.000      0      7.5%    44.5
+
+filters you reported at the last word, vs the gold ones (300 requests):
+  category 1.00  colour 1.00  size 1.00  brand 1.00  max_price 1.00
+
+per-request results: outputs/dev_results.jsonl

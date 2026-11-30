@@ -1,0 +1,35 @@
+## stress set (tools/stress.jsonl, 400 synthetic requests with wording not in dev)
+agent               agent.py
+requests            400   (stress.jsonl)
+accuracy            1.000   (baseline 0.328)
+wrong commits       0 in 0 requests
+earliness           0.94 words before the end (6.2% of the request, best possible 0.0%)
+searches/request    1.00   (wasted 0.00)
+latency             0.06 ms/word, p95 0.13 ms
+SCORE               43.7   (baseline 12.0)
+
+by tag              n    accuracy  wrong  earliness  score
+  correction         228    1.000      0      5.4%    43.2
+  late_constraint     47    1.000      0      6.5%    43.9
+  plain              125    1.000      0      7.5%    44.5
+
+filters you reported at the last word, vs the gold ones (400 requests):
+  category 1.00  colour 1.00  size 1.00  brand 1.00  max_price 1.00
+
+## out-of-vocabulary set (tools/oov.jsonl: stress set with one colour/category word replaced by an unknown word)
+agent               agent.py
+requests            400   (oov.jsonl)
+accuracy            0.502   (baseline 0.203)
+wrong commits       0 in 0 requests
+earliness           0.07 words before the end (0.4% of the request, best possible 0.0%)
+searches/request    1.24   (wasted 0.23)
+latency             0.05 ms/word, p95 0.05 ms
+SCORE               19.9   (baseline 7.5)
+
+by tag              n    accuracy  wrong  earliness  score
+  correction         228    0.522      0      0.5%    20.6
+  late_constraint     47    0.511      0      0.1%    20.2
+  oov                400    0.502      0      0.4%    19.9
+
+filters you reported at the last word, vs the gold ones (400 requests):
+  category 0.59  colour 0.51  size 1.00  brand 1.00  max_price 1.00

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture Note</title>
+<style>
+@page{size:A4;margin:9mm 11mm}
+:root{--ink:#151821;--muted:#5d6475;--line:#dfe3ee;--accent:#2f5bea;--ok:#14804a;--soft:#f4f6fb}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:9.3pt/1.34 "Segoe UI",Helvetica,Arial,sans-serif}
+.page{max-width:186mm;margin:0 auto}
+h1{font-size:17pt;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:9.6pt;margin:2px 0 8px}
+h2{font-size:9pt;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin:0 0 4px}
+.diagram{border:1px solid var(--line);border-radius:8px;padding:4px;margin-bottom:8px}
+.diagram img{width:93%;display:block;margin:0 auto}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:7px}
+.box{border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--soft)}
+ul{margin:0;padding-left:14px} li{margin:0}
+p{margin:0 0 4px}
+table{width:100%;border-collapse:collapse;font-size:8.9pt}
+th,td{padding:2px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--muted);font-weight:600}
+td.us{font-weight:700;color:var(--ok)}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:10px}
+.foot{color:var(--muted);font-size:8.4pt;margin-top:6px} .foot a{color:var(--accent)}
+code{font-family:Consolas,monospace;font-size:8.8pt;background:#eef0f5;padding:0 3px;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Anticipatory Commerce Agent: Architecture</h1>
+  <div class="sub">Techfest 2026-27 · AgentX Challenge 1 · a shopping agent that commits to the right product before the shopper finishes, and waits when it is not sure</div>
+
+  <div class="diagram"><img src="architecture.svg" alt="Architecture: words flow into a parser, which produces current filters and unfinished signals; a confidence gate decides show or wait, using a search manager over the catalogue; at the end a final check confirms or replaces the answer."></div>
+
+  <div class="cols">
+    <div class="box">
+      <h2>1 · Understand every word</h2>
+      <ul>
+        <li>Re-parses the words so far after each new word.</li>
+        <li>Vocabulary from <code>catalogue.csv</code> plus synonyms (English and Hindi).</li>
+        <li>Reads budgets in any form: 2k, ₹1,500, "two thousand five hundred", "pandrah sau".</li>
+        <li>Corrections ("no wait", "actually", "nahi"): the newest value overwrites the old one. Negations ("not black") drop a value.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>2 · Decide: show or wait</h2>
+      <ul>
+        <li>Show only when <b>exactly one</b> product fits, nothing looks unfinished, and a closing word ("for my dad") follows the last value.</li>
+        <li>Unfinished: a correction pending, a half-written phrase or number, or a budget or size announced but not given.</li>
+        <li>Confidence 0.95 when all checks pass; commit at ≥ 0.9.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>3 · Check, then answer</h2>
+      <ul>
+        <li><code>finish()</code> re-reads the full request.</li>
+        <li>The early product is kept only if it still fits; otherwise the agent re-searches.</li>
+        <li>Nothing shown early? Answer from the full request, so accuracy never drops below the baseline.</li>
+        <li>Searches go only through the counted tool, with a tunable cap.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <h2>Why an early commit is safe</h2>
+      <p>The full request always pins exactly one product. If the words so far already leave only one product,
+      a constraint added later can only confirm it. So an early commit can be wrong only through a <b>later correction</b> or a
+      <b>misread word</b>, and the gate guards against both:</p>
+      <ul>
+        <li>Corrections usually come right after a value ("size M. <i>no, change that to XL</i>"), so the agent waits for one closing word.</li>
+        <li>Unknown words never count as closing words, and a correction followed by an unknown word stops early commits for that request.</li>
+      </ul>
+      <p style="margin-top:4px"><b>Measured trade-off (dev):</b> committing as soon as one product fits gives 16.5% earliness but 20 wrong commits (score 42.5); waiting one word gives 0 wrong commits (score 43.8).</p>
+    </div>
+    <div class="box">
+      <h2>Results · dev.jsonl, 300 requests</h2>
+      <table>
+        <thead><tr><th></th><th>Agent</th><th>Baseline</th></tr></thead>
+        <tbody>
+          <tr><td>Score</td><td class="us">43.8</td><td>20.0</td></tr>
+          <tr><td>Accuracy</td><td class="us">100%</td><td>52.7%</td></tr>
+          <tr><td>Wrong commits</td><td class="us">0</td><td>0</td></tr>
+          <tr><td>Earliness (share of request)</td><td class="us">6.4%</td><td>0%</td></tr>
+          <tr><td>Wasted searches / request</td><td class="us">0.00</td><td>0.53</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:4px"><b>Robustness:</b> 400 requests with unseen wording gave 100% accuracy and 0 wrong commits; with unknown words injected, still 0 wrong commits.</p>
+      <h2 style="margin-top:6px">Cost &amp; scale</h2>
+      <p>Plain rules, Python standard library, no model calls: about <b>0.06 ms per word</b> on one CPU core, 1 search per
+      request, and no inference cost. It scales linearly with traffic.</p>
+    </div>
+  </div>
+  <div class="foot">Repository: <a href="https://github.com/vedanntttt/Ecommerce-Agent">github.com/vedanntttt/Ecommerce-Agent</a> · Demo video: <a href="https://drive.google.com/file/d/1T7OeFRBhiRv-gmS95K3gL1u3ncidfmqP/view?usp=sharing">drive.google.com/file/d/1T7OeFRBhiRv-gmS95K3gL1u3ncidfmqP</a><br>Code: <code>agent.py</code> (rules) + <code>llm.py</code> (optional GPT-OSS 120B fallback in the final check) · demo: <code>python demo/server.py</code> · scoring: <code>python evaluate.py --agent agent.py</code> · settings: <code>max_wasted_searches</code>, <code>commit_threshold</code>, <code>quiet_words</code>, <code>page_size</code></div>
+</div>
+</body>
+</html>

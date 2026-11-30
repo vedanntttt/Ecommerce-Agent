@@ -1,0 +1,4 @@
+defaults                                      score 43.8  acc 1.000  wrong 0  early 6.4%  wasted 0.00
+quiet_words=0                                 score 42.5  acc 1.000  wrong 20  early 16.5%  wasted 0.35
+quiet_words=2                                 score 41.2  acc 1.000  wrong 0  early 2.0%  wasted 0.00
+page_size=5,max_wasted_searches=0             score 43.7  acc 1.000  wrong 0  early 6.3%  wasted 0.02
